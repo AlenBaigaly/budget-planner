@@ -1,6 +1,6 @@
 {
-  "name": "Budget Planner — Планировщик бюджета",
-  "short_name": "Budget Planner",
+  "name": "AQSHA — Личный финансовый планировщик",
+  "short_name": "AQSHA",
   "description": "Современный планировщик личного бюджета с поддержкой депозитов BCC, целей и оффлайн-режима",
   "start_url": "./index.html",
   "scope": "./",

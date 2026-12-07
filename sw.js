@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aqsha-budget-sync-stable-v24';
+const CACHE_NAME = 'aqsha-budget-sync-stable-v25';
 const ASSETS = [
   './',
   './index.html',
