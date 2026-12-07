@@ -2238,6 +2238,14 @@ function renderAll() {
   if (txCount) txCount.innerText = String((state.transactions || []).length);
 }
 
+function hideAppLoader() {
+  const loader = document.getElementById('app-loader');
+  if (!loader || loader.classList.contains('is-hidden')) return;
+  loader.classList.add('is-hidden');
+  document.body?.setAttribute('aria-busy', 'false');
+  window.setTimeout(() => loader.remove(), 520);
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => {
@@ -2292,6 +2300,7 @@ document.addEventListener('DOMContentLoaded', () => {
       lastPersistedState = JSON.parse(JSON.stringify(state));
       storageReady = true;
       renderAll();
+      hideAppLoader();
       if (result.migrated) {
         window.showToast('Данные перенесены в защищённое локальное хранилище. Старая копия сохранена.', '💾');
       }
@@ -2300,7 +2309,10 @@ document.addEventListener('DOMContentLoaded', () => {
       console.warn('IndexedDB is unavailable:', err);
       window.showToast('Браузер не дал доступ к локальному хранилищу. Проверь настройки сайта.', '⚠️');
     })
-    .finally(() => initFirebase());
+    .finally(() => {
+      hideAppLoader();
+      initFirebase();
+    });
 
   window.addEventListener('offline', () => updateSyncStatus('offline'));
   window.addEventListener('online', () => updateSyncStatus('syncing'));

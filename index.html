@@ -51,6 +51,25 @@
       scrollbar-width: none;
     }
 
+    /* App shell: shown before IndexedDB and Firebase initialise, avoiding a blank flash. */
+    #app-loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: #F6F4ED; transition: opacity .42s ease, visibility .42s ease; }
+    #app-loader::before, #app-loader::after { content: ''; position: absolute; width: min(68vw, 520px); aspect-ratio: 1; border-radius: 999px; pointer-events: none; }
+    #app-loader::before { top: -24%; right: -14%; background: rgba(70, 89, 72, .11); }
+    #app-loader::after { bottom: -35%; left: -12%; background: rgba(216, 167, 53, .14); }
+    #app-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .app-loader-card { position: relative; z-index: 1; width: min(88vw, 320px); text-align: center; animation: loader-arrive .55s cubic-bezier(.22, 1, .36, 1) both; }
+    .app-loader-icon { width: 84px; height: 84px; margin: 0 auto 23px; border-radius: 25px; box-shadow: 0 18px 34px rgba(30, 43, 33, .20); animation: loader-float 1.8s ease-in-out infinite; }
+    .app-loader-wordmark { font-size: 28px; font-weight: 800; letter-spacing: -.07em; color: #171717; }
+    .app-loader-caption { margin-top: 7px; font-size: 13px; color: #6E7069; }
+    .app-loader-dots { display: flex; justify-content: center; gap: 6px; margin-top: 24px; }
+    .app-loader-dots span { width: 7px; height: 7px; border-radius: 999px; background: #465948; animation: loader-dot 1.15s ease-in-out infinite; }
+    .app-loader-dots span:nth-child(2) { animation-delay: .14s; }
+    .app-loader-dots span:nth-child(3) { animation-delay: .28s; }
+    @keyframes loader-arrive { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes loader-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes loader-dot { 0%, 100% { transform: scale(.72); opacity: .32; } 45% { transform: scale(1); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .app-loader-card, .app-loader-icon, .app-loader-dots span { animation: none; } }
+
     /* 3D Bank Cards Stack (310px height, 100% OPAQUE) */
     .card-deck-container {
       perspective: 1200px;
@@ -213,7 +232,15 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row pb-24 md:pb-0 selection:bg-[#465948] selection:text-white">
+<body class="min-h-screen flex flex-col md:flex-row pb-24 md:pb-0 selection:bg-[#465948] selection:text-white" aria-busy="true">
+  <div id="app-loader" role="status" aria-live="polite" aria-label="AQSHA загружается">
+    <div class="app-loader-card">
+      <img class="app-loader-icon" src="./icons/icon.svg" alt="" width="84" height="84">
+      <div class="app-loader-wordmark">aqsha</div>
+      <p class="app-loader-caption">Подготавливаем ваш бюджет</p>
+      <div class="app-loader-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+  </div>
 
   <!-- ============================================================== -->
   <!-- 1. SIDEBAR: CLEAN REFINED WORKSPACES (SEPARATE SCREENS)        -->
@@ -1473,7 +1500,7 @@
 
 
   <!-- SCRIPTS MODULE -->
-  <script type="module" src="./js/app.js?v=aqsha_sync_stable_v24"></script>
+  <script type="module" src="./js/app.js?v=aqsha_sync_stable_v25"></script>
 
 </body>
 </html>
