@@ -828,6 +828,16 @@ function normalizeOperationTime(value) {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
+// Mobile numeric keyboards do not offer a colon. Keep it structural: when a
+// user happens to erase it, the next input event immediately restores HH:MM.
+function preserveTimeSeparator(input) {
+  const raw = String(input.value || '');
+  const digits = raw.replace(/\D/g, '').slice(0, 4);
+  if (digits.length === 4) {
+    input.value = `${digits.slice(0, 2)}:${digits.slice(2)}`;
+  }
+}
+
 function depositAccounts() {
   return state.accounts.filter((account) => account.type === 'deposit');
 }
@@ -2259,9 +2269,23 @@ document.addEventListener('DOMContentLoaded', () => {
   bindDepositCalculator();
 
   const transactionTimeInput = document.getElementById('input-tx-time');
+  transactionTimeInput?.addEventListener('beforeinput', (event) => {
+    const start = transactionTimeInput.selectionStart;
+    const end = transactionTimeInput.selectionEnd;
+    const removesOneSeparator = start === end && (
+      (event.inputType === 'deleteContentBackward' && start === 3) ||
+      (event.inputType === 'deleteContentForward' && start === 2)
+    );
+    if (removesOneSeparator) {
+      event.preventDefault();
+      transactionTimeInput.setSelectionRange(2, 2);
+    }
+  });
+  transactionTimeInput?.addEventListener('input', () => preserveTimeSeparator(transactionTimeInput));
   transactionTimeInput?.addEventListener('blur', () => {
     const normalized = normalizeOperationTime(transactionTimeInput.value);
     if (normalized) transactionTimeInput.value = normalized;
+    else preserveTimeSeparator(transactionTimeInput);
   });
 
   onAuthChanged((user) => {

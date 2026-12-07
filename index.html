@@ -1209,7 +1209,8 @@
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-[#7E7B73] mb-1">Время</label>
-            <input type="text" id="input-tx-time" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ЧЧ:ММ" aria-label="Время операции в формате ЧЧ:ММ" class="w-full bg-white border border-[#DFDAD0] rounded-xl px-3 py-2 text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#465948]">
+            <input type="text" id="input-tx-time" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ЧЧ:ММ" aria-label="Время операции в формате ЧЧ:ММ" aria-describedby="input-tx-time-help" class="w-full bg-white border border-[#DFDAD0] rounded-xl px-3 py-2 text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#465948]">
+            <span id="input-tx-time-help" class="sr-only">Двоеточие добавляется автоматически.</span>
           </div>
         </div>
 
@@ -1500,7 +1501,7 @@
 
 
   <!-- SCRIPTS MODULE -->
-  <script type="module" src="./js/app.js?v=aqsha_sync_stable_v25"></script>
+  <script type="module" src="./js/app.js?v=aqsha_sync_stable_v26"></script>
 
 </body>
 </html>
