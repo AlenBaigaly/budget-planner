@@ -1534,7 +1534,7 @@ function renderPlanWorkspace() {
       const remaining = Math.max(0, limitVal - spentVal);
 
       return `
-        <div class="p-3 bg-white border border-[#EDE9DF] rounded-2xl space-y-1.5">
+        <button type="button" data-category-details="${escapeHtml(catId)}" class="w-full p-3 bg-white border border-[#EDE9DF] rounded-2xl space-y-1.5 text-left transition hover:border-[#A6B3A3] hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#465948]/40">
           <div class="flex justify-between items-center text-xs">
             <span class="font-bold text-[#171717]">${cat ? cat.name : 'Категория'}</span>
             <span class="text-[#7E7B73]">₸${formatMoney(spentVal)} / ₸${formatMoney(limitVal)}</span>
@@ -1544,11 +1544,15 @@ function renderPlanWorkspace() {
           </div>
           <div class="flex justify-between text-[10px] text-[#7E7B73]">
             <span>${pct}% потрачено</span>
-            <span class="text-emerald-700 font-medium">Осталось ₸${formatMoney(remaining)}</span>
+            <span class="text-emerald-700 font-medium">Открыть операции · Осталось ₸${formatMoney(remaining)}</span>
           </div>
-        </div>
+        </button>
       `;
     }).join('');
+
+    limitsContainer.querySelectorAll('[data-category-details]').forEach((card) => {
+      card.addEventListener('click', () => window.openCategoryMonthDetails(card.dataset.categoryDetails));
+    });
   }
 
   // Render Canvas Charts
@@ -1621,6 +1625,36 @@ function renderAnalyticsChart() {
 // -------------------------------------------------------------
 let currentModalTxType = 'expense';
 let statementImportDraft = [];
+
+window.openCategoryMonthDetails = function(categoryId) {
+  const category = state.categories.find((item) => item.id === categoryId);
+  const now = new Date();
+  const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const operations = state.transactions
+    .filter((item) => item.type === 'expense' && item.categoryId === categoryId && (item.date || '').startsWith(monthPrefix))
+    .sort((a, b) => new Date(`${b.date || ''}T${b.time || '00:00'}:00`) - new Date(`${a.date || ''}T${a.time || '00:00'}:00`));
+  const total = operations.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const title = document.getElementById('category-month-details-title');
+  const summary = document.getElementById('category-month-details-summary');
+  const list = document.getElementById('category-month-details-list');
+  if (!title || !summary || !list) return;
+
+  title.textContent = category?.name || 'Категория';
+  summary.textContent = `За ${now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}: ₸${formatMoney(total)} · ${operations.length} ${operations.length === 1 ? 'операция' : operations.length >= 2 && operations.length <= 4 ? 'операции' : 'операций'}`;
+  if (!operations.length) {
+    list.innerHTML = '<div class="py-10 text-center text-xs text-[#7E7B73]">В этой категории пока нет расходов за текущий месяц.</div>';
+  } else {
+    list.innerHTML = operations.map((item) => {
+      const account = state.accounts.find((entry) => entry.id === item.accountId);
+      const date = item.date ? new Date(`${item.date}T00:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : 'Без даты';
+      return `<div class="flex items-center justify-between gap-3 px-1 py-3 border-b border-[#F0EDE5] last:border-0">
+        <div class="min-w-0"><div class="font-bold text-sm text-[#171717] truncate">${escapeHtml(item.note || 'Расход')}</div><div class="text-[11px] text-[#7E7B73] mt-1">${date}${item.time ? ` · ${escapeHtml(item.time)}` : ''}${account ? ` · ${escapeHtml(account.name)}` : ''}</div></div>
+        <div class="shrink-0 font-bold text-sm text-[#171717]">−₸${formatMoney(item.amount)}</div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('modal-category-month-details')?.classList.remove('hidden');
+};
 
 function getLocalDateValue(date = new Date()) {
   const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
