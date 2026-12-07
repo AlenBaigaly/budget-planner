@@ -1312,7 +1312,7 @@ function renderRecurringPayments() {
     const income = item.type === 'income';
     return `<div class="flex items-center justify-between gap-4 py-3 text-xs">
       <div><div class="font-bold text-[#171717]">${item.icon || '📅'} ${item.name}</div><div class="text-[#7E7B73] mt-1">${item.dayOfMonth}-е число • ${account?.name || 'Счёт не выбран'}</div></div>
-      <div class="text-right"><div class="font-bold ${income ? 'text-emerald-700' : 'text-[#171717]'}">${income ? '+' : '-'}₸${formatMoney(item.amount)}</div><button onclick="executeRecurringPayment('${item.id}')" class="mt-1 px-2 py-1 rounded-lg bg-[#EAE6DC] hover:bg-[#DDD8CD] font-bold">Провести</button></div>
+      <div class="text-right"><div class="font-bold ${income ? 'text-emerald-700' : 'text-[#171717]'}">${income ? '+' : '-'}₸${formatMoney(item.amount)}</div><div class="mt-1 flex justify-end gap-1"><button onclick="executeRecurringPayment('${item.id}')" class="px-2 py-1 rounded-lg bg-[#EAE6DC] hover:bg-[#DDD8CD] font-bold">Провести</button><button onclick="deleteRecurringPayment('${item.id}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 font-bold" aria-label="Удалить регулярный платёж ${escapeHtml(item.name)}">Удалить</button></div></div>
     </div>`;
   }).join('');
 }
@@ -2103,6 +2103,16 @@ window.executeRecurringPayment = function(recId) {
   saveState();
   renderAll();
   window.showToast(`Проведено: ${rec.name} (₸${formatMoney(rec.amount)})`);
+};
+
+window.deleteRecurringPayment = function(recId) {
+  const rec = (state.recurring || []).find((item) => item.id === recId);
+  if (!rec) return;
+  if (!confirm(`Удалить регулярный платёж «${rec.name}»? Уже проведённые операции останутся в журнале.`)) return;
+  state.recurring = state.recurring.filter((item) => item.id !== recId);
+  saveState();
+  renderAll();
+  window.showToast(`Регулярный платёж «${rec.name}» удалён`, '🗑️');
 };
 
 // Goals & Limits Modals
