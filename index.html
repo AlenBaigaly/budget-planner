@@ -1209,8 +1209,13 @@
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-[#7E7B73] mb-1">Время</label>
-            <input type="text" id="input-tx-time" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ЧЧ:ММ" aria-label="Время операции в формате ЧЧ:ММ" aria-describedby="input-tx-time-help" class="w-full bg-white border border-[#DFDAD0] rounded-xl px-3 py-2 text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#465948]">
-            <span id="input-tx-time-help" class="sr-only">Двоеточие добавляется автоматически.</span>
+            <input type="hidden" id="input-tx-time" value="">
+            <div class="flex items-center gap-1.5" aria-describedby="input-tx-time-help">
+              <input type="text" id="input-tx-hour" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="ЧЧ" aria-label="Часы" class="w-[calc(50%-10px)] bg-white border border-[#DFDAD0] rounded-xl px-2 py-2 text-center text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#465948]">
+              <span class="font-bold text-[#465948] select-none" aria-hidden="true">:</span>
+              <input type="text" id="input-tx-minute" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="ММ" aria-label="Минуты" class="w-[calc(50%-10px)] bg-white border border-[#DFDAD0] rounded-xl px-2 py-2 text-center text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#465948]">
+            </div>
+            <span id="input-tx-time-help" class="sr-only">После двух цифр часов курсор перейдёт к минутам. Двоеточие является постоянным разделителем.</span>
           </div>
         </div>
 
@@ -1511,7 +1516,7 @@
 
 
   <!-- SCRIPTS MODULE -->
-  <script type="module" src="./js/app.js?v=aqsha_sync_stable_v27"></script>
+  <script type="module" src="./js/app.js?v=aqsha_sync_stable_v28"></script>
 
 </body>
 </html>

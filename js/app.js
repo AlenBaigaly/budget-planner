@@ -830,12 +830,31 @@ function normalizeOperationTime(value) {
 
 // Mobile numeric keyboards do not offer a colon. Keep it structural: when a
 // user happens to erase it, the next input event immediately restores HH:MM.
-function preserveTimeSeparator(input) {
-  const raw = String(input.value || '');
-  const digits = raw.replace(/\D/g, '').slice(0, 4);
-  if (digits.length === 4) {
-    input.value = `${digits.slice(0, 2)}:${digits.slice(2)}`;
-  }
+function setTransactionTime(value) {
+  const normalized = normalizeOperationTime(value);
+  const hourInput = document.getElementById('input-tx-hour');
+  const minuteInput = document.getElementById('input-tx-minute');
+  const hiddenInput = document.getElementById('input-tx-time');
+  if (!hourInput || !minuteInput || !hiddenInput) return;
+  const [hours = '', minutes = ''] = normalized ? normalized.split(':') : ['', ''];
+  hourInput.value = hours;
+  minuteInput.value = minutes;
+  hiddenInput.value = normalized || '';
+}
+
+function syncTransactionTime() {
+  const hourInput = document.getElementById('input-tx-hour');
+  const minuteInput = document.getElementById('input-tx-minute');
+  const hiddenInput = document.getElementById('input-tx-time');
+  if (!hourInput || !minuteInput || !hiddenInput) return '';
+  hourInput.value = hourInput.value.replace(/\D/g, '').slice(0, 2);
+  minuteInput.value = minuteInput.value.replace(/\D/g, '').slice(0, 2);
+  const raw = hourInput.value.length === 2 && minuteInput.value.length === 2
+    ? `${hourInput.value}:${minuteInput.value}`
+    : '';
+  const normalized = normalizeOperationTime(raw);
+  hiddenInput.value = normalized || '';
+  return hiddenInput.value;
 }
 
 function depositAccounts() {
@@ -1848,7 +1867,7 @@ window.prepareReceiptImport = function() {
   document.getElementById('input-tx-amount').value = draft.amount || '';
   document.getElementById('input-tx-note').value = draft.note;
   document.getElementById('input-tx-date').value = draft.date;
-  document.getElementById('input-tx-time').value = draft.time;
+  setTransactionTime(draft.time);
   const category = document.getElementById('input-tx-category');
   if (category && [...category.options].some((option) => option.value === draft.categoryId)) category.value = draft.categoryId;
   window.showToast(draft.looksLikeExternalTransfer
@@ -1863,9 +1882,8 @@ window.openModal = function(modalType, subType = 'expense', preselectedAcc = nul
     populateSelectCategories();
     document.getElementById('modal-tx').classList.remove('hidden');
     const dateInput = document.getElementById('input-tx-date');
-    const timeInput = document.getElementById('input-tx-time');
     if (dateInput && !dateInput.value) dateInput.value = getLocalDateValue();
-    if (timeInput && !timeInput.value) timeInput.value = getLocalTimeValue();
+    if (!document.getElementById('input-tx-time')?.value) setTransactionTime(getLocalTimeValue());
     document.getElementById('input-tx-amount').focus();
   } else if (modalType === 'rec') {
     populateSelectAccounts();
@@ -1996,10 +2014,12 @@ window.handleFormTransaction = function(e) {
   const categoryId = document.getElementById('input-tx-category').value;
   const date = document.getElementById('input-tx-date').value || getLocalDateValue();
   const timeInput = document.getElementById('input-tx-time');
-  const enteredTime = normalizeOperationTime(timeInput?.value);
-  if (enteredTime === null) {
-    window.showToast('Укажи время в формате 22:07 или 2207.', '⚠️');
-    timeInput?.focus();
+  const enteredTime = syncTransactionTime();
+  const hourInput = document.getElementById('input-tx-hour');
+  const minuteInput = document.getElementById('input-tx-minute');
+  if (!enteredTime && (hourInput?.value || minuteInput?.value)) {
+    window.showToast('Укажи часы и минуты: например, 22:07.', '⚠️');
+    (hourInput?.value.length === 2 ? minuteInput : hourInput)?.focus();
     return;
   }
   const time = enteredTime || getLocalTimeValue();
@@ -2302,24 +2322,21 @@ document.addEventListener('DOMContentLoaded', () => {
   renderAll();
   bindDepositCalculator();
 
-  const transactionTimeInput = document.getElementById('input-tx-time');
-  transactionTimeInput?.addEventListener('beforeinput', (event) => {
-    const start = transactionTimeInput.selectionStart;
-    const end = transactionTimeInput.selectionEnd;
-    const removesOneSeparator = start === end && (
-      (event.inputType === 'deleteContentBackward' && start === 3) ||
-      (event.inputType === 'deleteContentForward' && start === 2)
-    );
-    if (removesOneSeparator) {
-      event.preventDefault();
-      transactionTimeInput.setSelectionRange(2, 2);
-    }
+  const transactionHourInput = document.getElementById('input-tx-hour');
+  const transactionMinuteInput = document.getElementById('input-tx-minute');
+  transactionHourInput?.addEventListener('input', () => {
+    syncTransactionTime();
+    if (transactionHourInput.value.length === 2) transactionMinuteInput?.focus();
   });
-  transactionTimeInput?.addEventListener('input', () => preserveTimeSeparator(transactionTimeInput));
-  transactionTimeInput?.addEventListener('blur', () => {
-    const normalized = normalizeOperationTime(transactionTimeInput.value);
-    if (normalized) transactionTimeInput.value = normalized;
-    else preserveTimeSeparator(transactionTimeInput);
+  transactionMinuteInput?.addEventListener('input', syncTransactionTime);
+  transactionHourInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); transactionMinuteInput?.focus(); }
+  });
+  transactionMinuteInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Backspace' && !transactionMinuteInput.value) {
+      transactionHourInput?.focus();
+      transactionHourInput?.setSelectionRange(transactionHourInput.value.length, transactionHourInput.value.length);
+    }
   });
 
   onAuthChanged((user) => {
